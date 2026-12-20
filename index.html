@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com;">
+  <title>Get INVOLVED! ม.5 — แบบฝึกหัดภาษาอังกฤษออนไลน์ (TWP nex)</title>
+  <link rel="icon" type="image/png" href="assets/twp-logo.png?v=2.3.1">
+  <meta name="description" content="ระบบแบบฝึกหัดภาษาอังกฤษออนไลน์และเกียรติบัตรอิเล็กทรอนิกส์ Get INVOLVED! ม.5 บริษัท สำนักพิมพ์ ไทยวัฒนาพานิช จำกัด (TWP nex)">
+
+  <!-- Whitelisted Fonts & Icons: Sarabun, Source Code Pro, Material Symbols Outlined -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Source+Code+Pro:wght@500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0&display=swap" rel="stylesheet">
+
+  <!-- Whitelisted Tailwind CDN & SheetJS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"Source Code Pro"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="assets/xlsx.full.min.js?v=2.3.1" defer></script>
+
+  <!-- Modular Stylesheet -->
+  <link rel="stylesheet" href="assets/css/app.css?v=2.3.1">
+</head>
+<body class="min-h-full flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- Toast Stack -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Soft Version Refresh Banner ([SEMVER-COMPARE]) -->
+  <div id="version-refresh-banner" class="hidden no-print bg-blue-600 text-white px-4 py-2.5 text-sm">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span>มีเวอร์ชันใหม่พร้อมใช้งาน (<strong id="remote-version-label" class="font-mono-kpi"></strong>)</span>
+      <button type="button" onclick="window.location.reload()" class="tactile-btn px-4 py-1.5 rounded-full bg-white text-blue-700 font-bold text-xs">
+        อัปเดตและรีเฟรชทันที
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 1. TOP HEADER (Apple Minimalist + TWP nex) -->
+  <!-- ========================================== -->
+  <header class="sticky top-0 z-40 apple-glass hairline-border border-b no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+
+      <!-- Brand & TWP nex Logo -->
+      <button type="button" onclick="AppController.showView('curriculum')" class="flex items-center gap-2.5 text-left min-h-[44px] focus:outline-none">
+        <span class="logo-badge-surface">
+          <img src="assets/twp-logo.png?v=2.3.1" alt="TWP nex Logo" class="h-7 sm:h-8 w-auto object-contain">
+        </span>
+        <span class="h-6 w-px bg-black/10 dark:bg-white/15 hidden sm:inline-block"></span>
+        <span class="block">
+          <span class="flex items-center gap-1.5">
+            <span class="font-bold text-base tracking-tight text-primary-adaptive">Get INVOLVED!</span>
+            <span class="px-2 py-0.5 text-xs font-bold rounded-md bg-blue-600 text-white">ม.5</span>
+          </span>
+          <span class="text-xs text-tertiary-adaptive hidden lg:block leading-none mt-0.5">สำนักพิมพ์ ไทยวัฒนาพานิช จำกัด (TWP nex)</span>
+        </span>
+      </button>
+
+      <!-- Desktop Navigation Pills -->
+      <nav aria-label="เมนูหลัก" class="hidden md:flex items-center gap-1 bg-black/5 dark:bg-white/10 p-1 rounded-full">
+        <button type="button" id="nav-btn-curriculum" onclick="AppController.showView('curriculum')" class="tactile-btn px-4 py-2 text-sm font-bold rounded-full bg-white dark:bg-zinc-800 text-primary-adaptive shadow-sm inline-flex items-center gap-1.5">
+          แผนผังบทเรียน
+        </button>
+        <button type="button" id="nav-btn-exercise" onclick="AppController.showView('exercise')" class="tactile-btn px-4 py-2 text-sm font-medium rounded-full text-secondary-adaptive hover:text-primary-adaptive inline-flex items-center gap-1.5">
+          ทำแบบฝึกหัด
+        </button>
+        <button type="button" id="nav-btn-certificate" onclick="AppController.showView('certificate')" class="tactile-btn px-4 py-2 text-sm font-medium rounded-full text-secondary-adaptive hover:text-primary-adaptive inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-lg">workspace_premium</span>
+          <span>เกียรติบัตร</span>
+          <span id="nav-cert-pct" class="font-mono-kpi text-xs font-bold px-2 py-0.5 rounded-full bg-blue-100 dark:bg-sky-900/60 text-blue-700 dark:text-sky-300">0%</span>
+        </button>
+        <button type="button" id="nav-btn-teacher" onclick="TeacherPortal.requestAccess()" class="tactile-btn px-4 py-2 text-sm font-medium rounded-full text-secondary-adaptive hover:text-primary-adaptive inline-flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-lg">lock</span>
+          <span>ระบบคุณครู</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Offline Queue + Theme Toggle + Student Profile -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="offline-queue-badge" onclick="ApiClient.flushOfflineQueue()" aria-label="ซิงค์ข้อมูลที่ค้างส่ง" class="hidden tactile-btn px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold inline-flex items-center gap-1">
+          <span class="material-symbols-outlined text-base">cloud_upload</span>
+          <span>ค้างส่ง <span id="offline-queue-count" class="font-mono-kpi">0</span></span>
+        </button>
+
+        <button type="button" onclick="AppController.toggleTheme()" aria-label="สลับโหมดสว่างและโหมดมืด" class="tactile-btn touch-target rounded-full app-card flex items-center justify-center text-secondary-adaptive hover:text-primary-adaptive">
+          <span id="theme-toggle-icon" class="material-symbols-outlined text-xl">dark_mode</span>
+        </button>
+
+        <div class="relative">
+          <button type="button" id="student-chip-btn" onclick="AppController.toggleStudentDropdown(event)" aria-label="เมนูบัญชีผู้เรียน" class="tactile-btn flex items-center gap-2 px-3 py-1.5 rounded-full app-card text-sm font-medium text-primary-adaptive">
+            <span id="student-avatar-indicator" class="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0">?</span>
+            <span class="text-left hidden sm:block leading-tight">
+              <span id="header-student-name" class="block font-semibold text-sm truncate max-w-[140px]">เข้าสู่ระบบนักเรียน</span>
+              <span id="header-student-meta" class="block text-xs text-tertiary-adaptive">คลิกเพื่อบันทึกคะแนน</span>
+            </span>
+            <span class="material-symbols-outlined text-base text-tertiary-adaptive">expand_more</span>
+          </button>
+
+          <div id="student-dropdown-menu" class="hidden absolute right-0 mt-2 w-72 app-card rounded-2xl shadow-xl p-2 z-50 text-sm">
+            <div class="px-3 py-2.5 border-b border-black/5 dark:border-white/10 mb-1">
+              <div class="font-bold text-primary-adaptive" id="dropdown-user-title">ผู้เรียนทั่วไป (Guest)</div>
+              <div class="text-xs text-tertiary-adaptive truncate" id="dropdown-user-email">ยังไม่ได้ผูกบัญชี</div>
+            </div>
+            <button type="button" onclick="AppController.toggleAuthModal()" class="tactile-btn w-full text-left px-3 py-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 text-blue-600 dark:text-sky-400 font-semibold flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">person</span>
+              <span id="btn-login-label">เข้าสู่ระบบนักเรียน ม.5</span>
+            </button>
+            <button type="button" onclick="AppController.performLogout()" class="tactile-btn w-full text-left px-3 py-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">logout</span>
+              <span>ออกจากระบบ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN APP CONTENT                        -->
+  <!-- ========================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-28 md:pb-10">
+
+    <!-- VIEW 1: CURRICULUM OVERVIEW -->
+    <section id="view-curriculum" class="space-y-8">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1D1D1F] via-[#242428] to-[#2C2C32] text-white p-6 sm:p-10 shadow-lg">
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 text-xs sm:text-sm font-semibold text-white/95">
+            <span class="material-symbols-outlined text-base text-amber-400">auto_awesome</span>
+            <span>หลักสูตร Get INVOLVED! ระดับชั้นมัธยมศึกษาปีที่ 5 ภาคเรียนที่ 2</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-bold tracking-tight leading-tight">
+            Academic English Mastery &amp; Digital Learning
+          </h1>
+          <p class="text-sm sm:text-base text-zinc-200 leading-relaxed">
+            ระบบแบบฝึกหัดภาษาอังกฤษออนไลน์มาตรฐานสากล ครอบคลุม Unit 5 – Unit 8 (67 ข้อ) โจทย์ภาษาอังกฤษ 100% พร้อมบทวิเคราะห์จากติวเตอร์ และเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button type="button" onclick="ExerciseEngine.startUnit('unit5')" class="tactile-btn px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md inline-flex items-center gap-2">
+              <span>เริ่มทำแบบฝึกหัด Unit 5</span>
+              <span class="material-symbols-outlined text-lg">arrow_forward</span>
+            </button>
+            <button type="button" onclick="AppController.showView('certificate')" class="tactile-btn px-6 py-2.5 rounded-full bg-white/15 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 inline-flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">workspace_premium</span>
+              <span>ตรวจเช็กเกียรติบัตร</span>
+            </button>
+          </div>
+        </div>
+        <div class="absolute -right-12 -bottom-12 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
+      </div>
+
+      <!-- Course Progress Card -->
+      <div class="app-card p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-sky-400 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-base">trending_up</span>
+            <span>ความก้าวหน้ารวมหลักสูตร ม.5 (Course Progress)</span>
+          </div>
+          <div class="text-base font-bold text-primary-adaptive" id="curriculum-progress-text">
+            ผ่านเกณฑ์แล้ว 0 จาก 4 บทเรียน (0%)
+          </div>
+        </div>
+        <div class="flex-1 max-w-md">
+          <div class="w-full bg-black/5 dark:bg-white/10 rounded-full h-3 overflow-hidden p-0.5">
+            <div id="curriculum-progress-bar" class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="text-sm text-secondary-adaptive flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+          <span>เกณฑ์รับเกียรติบัตร: ผ่าน ≥ 60% ครบ 4 บทเรียน</span>
+        </div>
+      </div>
+
+      <!-- 4 Units Grid -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-bold text-primary-adaptive">ชุดแบบฝึกหัดทั้ง 4 หน่วย (Units 5 – 8)</h2>
+          <span class="text-sm text-tertiary-adaptive">อิงตามแบบฝึกหัดสรุปคลิปวิดีโอ TWP nex</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="units-curriculum-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EXERCISE WORKSPACE -->
+    <section id="view-exercise" class="hidden space-y-6">
+      <div class="app-card p-5 sm:p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-blue-50 dark:bg-sky-950 text-blue-700 dark:text-sky-300 border border-blue-200 dark:border-sky-800" id="exercise-unit-badge">Unit 5</span>
+            <h2 class="text-lg font-bold text-primary-adaptive" id="exercise-unit-title">Unit 5: Environment &amp; Video Content</h2>
+          </div>
+          <p class="text-sm text-secondary-adaptive mt-1" id="exercise-unit-desc"></p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="select-unit" class="text-sm font-semibold text-secondary-adaptive whitespace-nowrap">เปลี่ยนบทเรียน:</label>
+          <select id="select-unit" onchange="ExerciseEngine.changeActiveUnit(this.value)" class="min-h-[44px] px-3.5 py-2 rounded-xl app-card text-sm font-semibold text-primary-adaptive focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="unit5">Unit 5: Environment &amp; Video Content</option>
+            <option value="unit6">Unit 6: Crimes &amp; Consequences</option>
+            <option value="unit7">Unit 7: Time Flies!</option>
+            <option value="unit8">Unit 8: Sports</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dynamic Part Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-black/5 dark:bg-white/10 p-1.5 rounded-2xl w-full" id="section-nav-pills"></div>
+
+      <!-- Questions Area -->
+      <div id="exercise-content-container" class="space-y-6"></div>
+
+      <!-- Action Bar -->
+      <div class="app-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <button type="button" onclick="ExerciseEngine.navigateSection(-1)" id="btn-prev-section" class="tactile-btn px-4 py-2 rounded-xl app-soft text-sm font-semibold text-primary-adaptive inline-flex items-center gap-1">
+            <span class="material-symbols-outlined text-lg">chevron_left</span>
+            <span>ส่วนก่อนหน้า</span>
+          </button>
+          <button type="button" onclick="ExerciseEngine.navigateSection(1)" id="btn-next-section" class="tactile-btn px-4 py-2 rounded-xl app-soft text-sm font-semibold text-primary-adaptive inline-flex items-center gap-1">
+            <span>ส่วนถัดไป</span>
+            <span class="material-symbols-outlined text-lg">chevron_right</span>
+          </button>
+        </div>
+
+        <button type="button" id="btn-check-part" onclick="ExerciseEngine.submitCurrentPart()" class="tactile-btn w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md inline-flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-lg">check_circle</span>
+          <span>ตรวจคำตอบ &amp; ดูเฉลยละเอียด</span>
+        </button>
+      </div>
+
+      <!-- Student Help Desk Card -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-blue-50 to-purple-50 dark:from-sky-950/40 dark:to-purple-950/40 border border-blue-200/70 dark:border-sky-800/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-1.5 text-blue-700 dark:text-sky-300 font-bold text-xs uppercase tracking-wider">
+            <span class="material-symbols-outlined text-base">forum</span>
+            <span>กล่องข้อสงสัย &amp; ปรึกษาคุณครู (Student Help Desk)</span>
+          </div>
+          <h3 class="text-base font-bold text-primary-adaptive">มีข้อสงสัยเกี่ยวกับเนื้อหา โจทย์ หรือพบปัญหาในการเรียน?</h3>
+          <p class="text-sm text-secondary-adaptive">นักเรียนสามารถส่งคำถามเรื่องไวยากรณ์ คำศัพท์ วิดีโอ หรือปัญหาการใช้งานถึงคุณครูได้ทันที</p>
+        </div>
+        <button type="button" onclick="AppController.openStudentQuestionModal()" class="tactile-btn px-5 py-2.5 rounded-2xl app-card text-primary-adaptive text-sm font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap">
+          <span class="material-symbols-outlined text-lg text-blue-600 dark:text-sky-400">edit_note</span>
+          <span>เขียนข้อสงสัยถึงคุณครู</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: E-CERTIFICATE -->
+    <section id="view-certificate" class="hidden space-y-6">
+      <div class="app-card p-6 rounded-3xl shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-2xl text-blue-600 dark:text-sky-400">workspace_premium</span>
+            <h2 class="text-xl font-bold text-primary-adaptive">เกียรติบัตรออนไลน์ Get INVOLVED! ม.5</h2>
+          </div>
+          <p class="text-sm text-secondary-adaptive mt-1">
+            ชื่อบนเกียรติบัตรจะปลดล็อกตามจำนวนบทเรียนที่ผ่านเกณฑ์ (≥ 60%) ครบทั้ง 4 บทเรียน พร้อมวันที่และรหัส Serial ประจำตัว
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="window.print()" class="tactile-btn px-4 py-2.5 rounded-2xl app-soft text-primary-adaptive text-sm font-semibold inline-flex items-center gap-1.5 no-print">
+            <span class="material-symbols-outlined text-lg">print</span>
+            <span>พิมพ์ (A4)</span>
+          </button>
+          <button type="button" id="btn-download-cert" onclick="CertificateEngine.downloadPNG()" class="tactile-btn px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md inline-flex items-center gap-2 no-print">
+            <span class="material-symbols-outlined text-lg">download</span>
+            <span>ดาวน์โหลดเกียรติบัตร (PNG)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 no-print" id="cert-requirements-grid"></div>
+
+      <div class="app-card p-4 sm:p-8 rounded-3xl shadow-sm flex flex-col items-center justify-center">
+        <div class="w-full max-w-4xl overflow-hidden rounded-2xl border border-black/15 shadow-lg bg-white">
+          <canvas id="certificateCanvas" width="1200" height="850" class="w-full h-auto block"></canvas>
+        </div>
+        <p class="text-xs text-tertiary-adaptive mt-3 text-center no-print">
+          * ความละเอียด High-DPI (1200×850) ฟอนต์ Sarabun มาตรฐาน พร้อมระบบ Unicode Grapheme Cluster ป้องกันสระลอย
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 4: TEACHER DASHBOARD -->
+    <section id="view-teacher" class="hidden space-y-6">
+      <div class="app-card p-6 rounded-3xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">Teacher Portal</span>
+            <h2 class="text-xl font-bold text-primary-adaptive">แผงควบคุมคุณครูผู้สอน Get INVOLVED! ม.5</h2>
+          </div>
+          <p class="text-sm text-secondary-adaptive mt-1">
+            ซิงค์ข้อมูลตรงจาก Google Sheets (<span id="teacher-last-sync" class="font-mono-kpi">ยังไม่ดึงข้อมูล</span>)
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="TeacherPortal.loadCloudDashboard()" class="tactile-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-lg">sync</span>
+            <span>ดึงข้อมูลล่าสุด</span>
+          </button>
+          <button type="button" onclick="AppController.openConfigModal()" class="tactile-btn px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-lg">settings</span>
+            <span>ตั้งค่า GAS</span>
+          </button>
+          <button type="button" onclick="TeacherPortal.lockDashboard()" class="tactile-btn px-4 py-2 rounded-xl app-soft text-primary-adaptive text-sm font-semibold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-lg">lock</span>
+            <span>ออกจากระบบครู</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="app-card p-5 rounded-2xl">
+          <div class="text-xs font-semibold text-tertiary-adaptive">นักเรียนในระบบทั้งหมด</div>
+          <div class="text-2xl font-bold font-mono-kpi text-primary-adaptive mt-1" id="metric-total-students">0</div>
+        </div>
+        <div class="app-card p-5 rounded-2xl">
+          <div class="text-xs font-semibold text-tertiary-adaptive">ผ่านเกียรติบัตร (100%)</div>
+          <div class="text-2xl font-bold font-mono-kpi text-emerald-600 mt-1" id="metric-certified-students">0</div>
+        </div>
+        <div class="app-card p-5 rounded-2xl">
+          <div class="text-xs font-semibold text-tertiary-adaptive">คะแนนเฉลี่ยรวม</div>
+          <div class="text-2xl font-bold font-mono-kpi text-blue-600 mt-1" id="metric-avg-score">0%</div>
+        </div>
+        <div class="app-card p-5 rounded-2xl">
+          <div class="text-xs font-semibold text-tertiary-adaptive">สถานะการเชื่อมต่อ Cloud</div>
+          <div class="text-sm font-bold mt-2 flex items-center gap-1.5" id="metric-cloud-status">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>กำลังตรวจสอบ...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roster Management -->
+      <div class="app-card p-6 rounded-3xl shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-black/5 dark:border-white/10 pb-4">
+          <div>
+            <h3 class="font-bold text-base text-primary-adaptive">ทะเบียนนักเรียน ม.5 (Student Roster — Cloud)</h3>
+            <p class="text-sm text-secondary-adaptive">รองรับการนำเข้าไฟล์ Excel (.xlsx, .xls) หรือ CSV ขึ้น Google Sheets</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="tactile-btn px-4 py-2 rounded-xl app-soft text-sm font-semibold text-primary-adaptive cursor-pointer inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-lg">upload_file</span>
+              <span>นำเข้า Excel/CSV</span>
+              <input type="file" id="roster-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="TeacherPortal.importStudentRoster(event)">
+            </label>
+            <button type="button" onclick="TeacherPortal.downloadRosterTemplate()" class="tactile-btn px-4 py-2 rounded-xl app-soft text-sm font-semibold text-secondary-adaptive inline-flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-lg">download</span>
+              <span>เทมเพลต CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input type="text" id="roster-search-input" oninput="TeacherPortal.filterRosterTable()" placeholder="ค้นหาชื่อ รหัสนักเรียน อีเมล หรือห้อง..." class="min-h-[44px] flex-1 min-w-[220px] max-w-sm px-4 py-2 rounded-xl app-card text-sm text-primary-adaptive focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <button type="button" onclick="TeacherPortal.exportScoresToCSV()" class="tactile-btn px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-sm font-semibold inline-flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-lg">table_view</span>
+            <span>ส่งออกรายงานคะแนน (UTF-8 CSV)</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl hairline-border">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-black/[0.03] dark:bg-white/[0.04] border-b border-black/10 dark:border-white/10 text-secondary-adaptive font-semibold">
+              <tr>
+                <th class="px-4 py-3">รหัสนักเรียน</th>
+                <th class="px-4 py-3">ชื่อ-นามสกุล</th>
+                <th class="px-4 py-3">ห้อง</th>
+                <th class="px-4 py-3">Unit 5</th>
+                <th class="px-4 py-3">Unit 6</th>
+                <th class="px-4 py-3">Unit 7</th>
+                <th class="px-4 py-3">Unit 8</th>
+                <th class="px-4 py-3">เฉลี่ย</th>
+                <th class="px-4 py-3 text-center">เกียรติบัตร</th>
+              </tr>
+            </thead>
+            <tbody id="student-roster-tbody" class="divide-y divide-black/5 dark:divide-white/10"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Student Questions Inbox -->
+      <div class="app-card p-6 rounded-3xl shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-black/5 dark:border-white/10 pb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center">
+              <span class="material-symbols-outlined text-xl">forum</span>
+            </div>
+            <div>
+              <h3 class="font-bold text-base text-primary-adaptive">กล่องข้อสงสัยจากนักเรียน (Student Help Desk — Cloud)</h3>
+              <p class="text-xs text-secondary-adaptive">ข้อมูลซิงค์ตรงจากชีต Questions_Feedback พร้อมระบบ Soft-Delete</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold font-mono-kpi px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200" id="badge-question-count">0 ข้อความ</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl hairline-border">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-black/[0.03] dark:bg-white/[0.04] border-b border-black/10 dark:border-white/10 text-secondary-adaptive font-semibold">
+              <tr>
+                <th class="px-4 py-3">วันที่/เวลา</th>
+                <th class="px-4 py-3">นักเรียน</th>
+                <th class="px-4 py-3">ห้อง</th>
+                <th class="px-4 py-3">บทเรียน</th>
+                <th class="px-4 py-3">หมวดหมู่</th>
+                <th class="px-4 py-3">ข้อความข้อสงสัย</th>
+                <th class="px-4 py-3">สถานะ</th>
+                <th class="px-4 py-3 text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="student-questions-tbody" class="divide-y divide-black/5 dark:divide-white/10"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 3. FOOTER (PDPA Badge, Anti-PII, Version)  -->
+  <!-- ========================================== -->
+  <footer class="no-print border-t border-black/10 dark:border-white/10 app-card mt-auto pb-20 md:pb-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-3">
+      <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/50 text-xs sm:text-sm text-amber-900 dark:text-amber-200 text-center">
+        🛡️ ระบบนี้ไม่มีนโยบายขอเลขประจำตัวประชาชน รหัสผ่าน หรือเลขที่บัญชีธนาคาร โปรดหลีกเลี่ยงการกรอกข้อมูลดังกล่าว
+      </div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-secondary-adaptive">
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <span id="health-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-zinc-800">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>กำลังตรวจสถานะระบบ...</span>
+          </span>
+          <span class="font-mono-kpi text-xs text-tertiary-adaptive" data-app-version>v2.3.1 (2026-12-20)</span>
+        </div>
+        <button type="button" onclick="AppController.openPdpaModal()" aria-label="นโยบายคุ้มครองข้อมูลส่วนบุคคล PDPA" class="tactile-btn px-4 py-2 rounded-xl app-soft text-xs sm:text-sm font-semibold text-primary-adaptive inline-flex items-center gap-1.5">
+          <span>🔒 มาตรฐานคุ้มครองข้อมูลส่วนบุคคล (PDPA)</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- 4. MOBILE BOTTOM TAB BAR (Safe Area Inset) -->
+  <!-- ========================================== -->
+  <nav aria-label="แถบเมนูมือถือ" class="md:hidden fixed bottom-0 left-0 right-0 z-40 apple-glass hairline-border border-t safe-bottom no-print">
+    <div class="flex items-center justify-around px-2 pt-1">
+      <button type="button" id="mobile-nav-curriculum" onclick="AppController.showView('curriculum')" class="relative flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-blue-600 dark:text-sky-400 font-bold">
+        <span class="material-symbols-outlined text-xl">grid_view</span>
+        <span class="text-xs mt-0.5">บทเรียน</span>
+      </button>
+      <button type="button" id="mobile-nav-exercise" onclick="AppController.showView('exercise')" class="relative flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-secondary-adaptive font-medium">
+        <span class="material-symbols-outlined text-xl">edit_square</span>
+        <span class="text-xs mt-0.5">แบบฝึกหัด</span>
+      </button>
+      <button type="button" id="mobile-nav-certificate" onclick="AppController.showView('certificate')" class="relative flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-secondary-adaptive font-medium">
+        <span class="material-symbols-outlined text-xl">workspace_premium</span>
+        <span class="text-xs mt-0.5">เกียรติบัตร</span>
+        <span id="mobile-nav-cert-pct" class="font-mono-kpi absolute top-0.5 right-2 text-[10px] font-bold px-1.5 rounded-full bg-blue-600 text-white">0%</span>
+      </button>
+      <button type="button" id="mobile-nav-teacher" onclick="TeacherPortal.requestAccess()" class="relative flex-1 min-h-[48px] flex flex-col items-center justify-center py-1 rounded-xl text-secondary-adaptive font-medium">
+        <span class="material-symbols-outlined text-xl">lock</span>
+        <span class="text-xs mt-0.5">คุณครู</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ========================================== -->
+  <!-- 5. ACCESSIBLE MODALS (Esc Closes All)      -->
+  <!-- ========================================== -->
+
+  <!-- Modal 1: Student Login & Certificate Registration -->
+  <div id="authModal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+        <div>
+          <h3 id="auth-modal-title" class="font-bold text-lg text-primary-adaptive">เข้าสู่ระบบนักเรียน ม.5 (Get INVOLVED!)</h3>
+          <p class="text-xs sm:text-sm text-secondary-adaptive">ใช้อีเมลที่สมัครไว้และชื่อ-นามสกุลจริงเพื่อออกเกียรติบัตร</p>
+        </div>
+        <button type="button" onclick="AppController.toggleAuthModal()" aria-label="ปิดหน้าต่างเข้าสู่ระบบ" class="tactile-btn touch-target rounded-full flex items-center justify-center text-tertiary-adaptive hover:text-primary-adaptive">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed">
+        <strong>สำคัญสำหรับการออกเกียรติบัตร:</strong> กรุณากรอก <strong>อีเมลที่สมัครไว้</strong> และ <strong>ชื่อ-นามสกุลเต็มภาษาไทยจริง</strong> (รวมคำนำหน้า เช่น <em>นายณภัทร ใจดี</em>) เพื่อพิมพ์ลงบนเกียรติบัตรอย่างเป็นทางการ
+      </div>
+
+      <div id="auth-inline-error" role="alert" class="hidden p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-sm font-semibold"></div>
+
+      <div class="space-y-4 text-sm">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="modal-input-email" class="font-bold text-primary-adaptive">1. อีเมลนักเรียนที่สมัครไว้ <span class="text-rose-500">*</span></label>
+            <span class="text-xs font-semibold" id="modal-email-match-badge"></span>
+          </div>
+          <input type="email" id="modal-input-email" oninput="AppController.onStudentCredentialsInput()" placeholder="เช่น student.m5@school.ac.th" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+          <p class="text-xs text-tertiary-adaptive mt-1" id="modal-email-helper">พิมพ์อีเมลและรหัสนักเรียน ระบบจะยืนยันตัวตน (PDPA 2-Factor) และดึงประวัติคะแนนให้อัตโนมัติ</p>
+        </div>
+
+        <div>
+          <label for="modal-input-id" class="block font-bold text-primary-adaptive mb-1">2. รหัสนักเรียน (ยืนยันตัวตนคู่กับอีเมล — PDPA Guard) <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-input-id" oninput="AppController.onStudentCredentialsInput()" placeholder="เช่น STD-M5-001 หรือเลขประจำตัวนักเรียน" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card font-mono-kpi text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+          <p class="text-xs text-tertiary-adaptive mt-1">ใช้คู่กับอีเมลเพื่อป้องกันผู้อื่นเข้าดูหรือแก้ไขข้อมูลคะแนนของคุณ</p>
+        </div>
+
+        <div>
+          <label for="modal-input-name" class="block font-bold text-primary-adaptive mb-1">3. ชื่อ-นามสกุลเต็มภาษาไทย (พิมพ์ลงเกียรติบัตร) <span class="text-rose-500">*</span></label>
+          <input type="text" id="modal-input-name" placeholder="เช่น นายสมชาย รักเรียน หรือ นางสาวสมหญิง เก่งดี" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card font-semibold text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="modal-input-school" class="block font-semibold text-primary-adaptive mb-1">โรงเรียน:</label>
+            <input type="text" id="modal-input-school" placeholder="ชื่อสถานศึกษา" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+          <div>
+            <label for="modal-input-room" class="block font-semibold text-primary-adaptive mb-1">ระดับชั้น &amp; ห้อง:</label>
+            <input type="text" id="modal-input-room" placeholder="ม.5/1" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+          </div>
+        </div>
+
+        <!-- Mandatory Unchecked PDPA Consent Checkbox -->
+        <label class="flex items-start gap-2.5 p-3 rounded-xl app-soft cursor-pointer text-xs sm:text-sm">
+          <input type="checkbox" id="modal-pdpa-consent" class="mt-1 w-5 h-5 rounded accent-blue-600 shrink-0">
+          <span class="text-secondary-adaptive leading-relaxed">
+            ข้าพเจ้ายินยอมให้จัดเก็บชื่อ-นามสกุล อีเมล และคะแนนแบบฝึกหัดเพื่อการเรียนการสอนและการออกเกียรติบัตร ตาม
+            <button type="button" onclick="AppController.openPdpaModal()" class="underline font-bold text-blue-600 dark:text-sky-400">นโยบาย PDPA</button>
+          </span>
+        </label>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+        <button type="button" onclick="AppController.continueAsGuest()" class="tactile-btn w-full sm:w-auto px-4 py-2.5 rounded-xl app-soft text-sm font-semibold text-secondary-adaptive">
+          ทดลองทำ (Guest)
+        </button>
+        <button type="button" id="btn-save-student-auth" onclick="AppController.saveStudentAuth()" class="tactile-btn flex-1 w-full py-2.5 px-5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-md inline-flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-lg">login</span>
+          <span>ยืนยันเข้าสู่ระบบ &amp; ซิงค์คะแนน</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Teacher PIN Verification (Server-Side Only) -->
+  <div id="teacherAuthModal" role="dialog" aria-modal="true" aria-labelledby="teacher-auth-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-full app-soft text-primary-adaptive mx-auto flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl">lock</span>
+        </div>
+        <h3 id="teacher-auth-title" class="font-bold text-lg text-primary-adaptive">ยืนยันตัวตนคุณครูผู้สอน</h3>
+        <p class="text-sm text-secondary-adaptive">ตรวจสอบรหัสผ่านกับ Google Apps Script Server</p>
+      </div>
+
+      <div>
+        <input type="password" id="teacher-pin-input" maxlength="24" placeholder="ระบุรหัสผ่าน PIN..." onkeydown="if(event.key==='Enter') TeacherPortal.verifyPin()" class="min-h-[48px] w-full text-center tracking-widest text-lg px-4 py-2.5 rounded-2xl app-card font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div id="teacher-pin-error" role="alert" class="hidden mt-3 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 text-rose-700 dark:text-rose-200 text-xs sm:text-sm text-center font-semibold"></div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="TeacherPortal.closeAuthModal()" class="tactile-btn flex-1 py-2.5 rounded-xl app-soft text-sm font-semibold text-primary-adaptive">ยกเลิก</button>
+        <button type="button" id="btn-verify-teacher-pin" onclick="TeacherPortal.verifyPin()" class="tactile-btn flex-1 py-2.5 rounded-xl bg-zinc-900 dark:bg-blue-600 text-white text-sm font-bold">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: GAS Configuration -->
+  <div id="config-modal" role="dialog" aria-modal="true" aria-labelledby="config-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+        <h3 id="config-modal-title" class="font-bold text-lg text-primary-adaptive">ตั้งค่าฐานข้อมูล Google Apps Script</h3>
+        <button type="button" onclick="AppController.closeConfigModal()" aria-label="ปิดหน้าต่างตั้งค่า" class="tactile-btn touch-target rounded-full flex items-center justify-center text-tertiary-adaptive">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <label for="gas-url-input" class="block font-semibold text-primary-adaptive">Google Apps Script Web App URL (/exec):</label>
+        <input type="url" id="gas-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="min-h-[44px] w-full px-4 py-2 rounded-xl app-card font-mono-kpi text-xs text-primary-adaptive focus:ring-2 focus:ring-blue-500 outline-none">
+        <div class="p-4 rounded-2xl bg-blue-50 dark:bg-sky-950/40 border border-blue-200 dark:border-sky-800 text-xs sm:text-sm text-secondary-adaptive space-y-1">
+          <div class="font-bold text-blue-700 dark:text-sky-300">มาตรฐาน GAS v2.3.1 (7 ชีต • Zero-Destruction • PDPA 2FA)</div>
+          <p>ตั้งค่า <code class="font-mono-kpi">TEACHER_PIN</code> ใน Script Properties และ Deploy เป็น <em>Execute as: Me</em> + <em>Who has access: Anyone</em></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="AppController.closeConfigModal()" class="tactile-btn flex-1 py-2.5 rounded-xl app-soft text-sm font-semibold">ยกเลิก</button>
+        <button type="button" onclick="AppController.saveGASUrl()" class="tactile-btn flex-1 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Aggregate Score Summary Modal -->
+  <div id="scoreSummaryModal" role="dialog" aria-modal="true" aria-labelledby="score-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl max-h-[92vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div id="score-modal-icon-badge" class="w-10 h-10 rounded-2xl bg-blue-50 dark:bg-sky-950 flex items-center justify-center text-xl">🎉</div>
+          <div>
+            <h3 class="font-bold text-base text-primary-adaptive" id="score-modal-title">สรุปผลคะแนนแบบฝึกหัด</h3>
+            <p class="text-xs text-secondary-adaptive" id="score-modal-subtitle"></p>
+          </div>
+        </div>
+        <button type="button" onclick="ExerciseEngine.closeScoreSummaryModal()" aria-label="ปิดหน้าต่างสรุปคะแนน" class="tactile-btn touch-target rounded-full flex items-center justify-center text-tertiary-adaptive">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div id="score-modal-guest-warning" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+        ⚠️ คุณกำลังใช้งานในโหมด Guest — คะแนนนี้ยังไม่ถูกบันทึก กรุณาเข้าสู่ระบบเพื่อสะสมคะแนนรับเกียรติบัตร
+      </div>
+
+      <div class="rounded-3xl bg-gradient-to-br from-[#1D1D1F] via-[#2C2C2E] to-[#3A3A3C] text-white p-6 text-center space-y-3">
+        <span id="score-modal-grade-pill" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold"></span>
+        <div>
+          <div class="text-4xl sm:text-5xl font-bold font-mono-kpi" id="score-modal-score-num">0 / 0</div>
+          <div class="text-sm text-zinc-300 mt-1" id="score-modal-score-pct"></div>
+        </div>
+        <div class="w-full bg-white/15 h-2.5 rounded-full overflow-hidden max-w-xs mx-auto">
+          <div id="score-modal-progress-bar" class="bg-blue-500 h-full rounded-full transition-all duration-700" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+          <div class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">ถูกต้อง</div>
+          <div class="text-lg font-bold font-mono-kpi text-emerald-800 dark:text-emerald-200 mt-0.5" id="score-stat-correct">0</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800">
+          <div class="text-xs font-semibold text-rose-700 dark:text-rose-300">ไม่ถูกต้อง</div>
+          <div class="text-lg font-bold font-mono-kpi text-rose-800 dark:text-rose-200 mt-0.5" id="score-stat-incorrect">0</div>
+        </div>
+        <div class="p-3 rounded-2xl app-soft">
+          <div class="text-xs font-semibold text-secondary-adaptive">เว้นไว้</div>
+          <div class="text-lg font-bold font-mono-kpi text-primary-adaptive mt-0.5" id="score-stat-skipped">0</div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl app-soft space-y-2.5">
+        <div class="text-xs font-bold text-secondary-adaptive flex items-center justify-between">
+          <span>ความก้าวหน้ารวมในบทเรียนนี้:</span>
+          <span id="score-unit-done-text" class="text-blue-600 dark:text-sky-400 font-mono-kpi"></span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="score-unit-parts-roadmap"></div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="ExerciseEngine.closeScoreSummaryModal(); ExerciseEngine.scrollToExplanations();" class="tactile-btn w-full py-2.5 px-4 rounded-xl app-soft text-sm font-semibold text-primary-adaptive">
+            ดูเฉลยละเอียด
+          </button>
+          <button type="button" id="score-btn-next-action" onclick="ExerciseEngine.onScoreModalNextAction()" class="tactile-btn w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold">
+            <span id="score-btn-next-label">ทำส่วนถัดไป</span>
+          </button>
+        </div>
+        <button type="button" onclick="AppController.openStudentQuestionModal()" class="tactile-btn w-full py-2 px-3 rounded-xl text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/30 text-sm font-semibold">
+          มีข้อสงสัยในส่วนนี้? ส่งคำถามถึงคุณครู
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Student Help Desk Question Modal -->
+  <div id="studentQuestionModal" role="dialog" aria-modal="true" aria-labelledby="q-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+        <div>
+          <h3 id="q-modal-title" class="font-bold text-lg text-primary-adaptive">เขียนข้อสงสัยถึงคุณครู</h3>
+          <p class="text-xs text-secondary-adaptive">ส่งตรงไปยังกล่องข้อความคุณครูและ Google Sheets</p>
+        </div>
+        <button type="button" onclick="AppController.closeStudentQuestionModal()" aria-label="ปิดหน้าต่างส่งคำถาม" class="tactile-btn touch-target rounded-full flex items-center justify-center text-tertiary-adaptive">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div class="p-3.5 rounded-2xl app-soft flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs text-tertiary-adaptive">ผู้ส่ง:</span>
+            <div class="font-bold text-primary-adaptive" id="q-sender-name"></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100 dark:bg-sky-900/60 text-blue-700 dark:text-sky-300 font-semibold text-xs" id="q-sender-meta"></span>
+        </div>
+
+        <div>
+          <label for="q-unit-part" class="block font-semibold text-primary-adaptive mb-1">บทเรียนที่สอบถาม:</label>
+          <input type="text" id="q-unit-part" readonly class="min-h-[44px] w-full px-3.5 py-2 rounded-xl app-soft text-secondary-adaptive text-sm">
+        </div>
+
+        <div>
+          <span class="block font-semibold text-primary-adaptive mb-1.5">หมวดหมู่ข้อสงสัย:</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="AppController.selectQuestionTopic('grammar')" id="qtopic-grammar" class="tactile-btn p-2.5 rounded-xl border-2 border-purple-500 bg-purple-50 text-purple-700 text-left text-sm font-bold">✍️ ไวยากรณ์</button>
+            <button type="button" onclick="AppController.selectQuestionTopic('vocab')" id="qtopic-vocab" class="tactile-btn p-2.5 rounded-xl app-card text-left text-sm font-medium">📖 คำศัพท์</button>
+            <button type="button" onclick="AppController.selectQuestionTopic('video')" id="qtopic-video" class="tactile-btn p-2.5 rounded-xl app-card text-left text-sm font-medium">🎬 วิดีโอ</button>
+            <button type="button" onclick="AppController.selectQuestionTopic('technical')" id="qtopic-technical" class="tactile-btn p-2.5 rounded-xl app-card text-left text-sm font-medium">⚙️ ปัญหาเทคนิค</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="q-message" class="block font-semibold text-primary-adaptive mb-1">รายละเอียดข้อสงสัย:</label>
+          <textarea id="q-message" rows="4" maxlength="2000" placeholder="พิมพ์ข้อสงสัยเกี่ยวกับบทเรียน โจทย์ หรือปัญหาการใช้งาน..." class="w-full p-3.5 rounded-2xl app-card text-primary-adaptive text-sm focus:ring-2 focus:ring-blue-500 outline-none resize-none"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" onclick="AppController.closeStudentQuestionModal()" class="tactile-btn flex-1 py-2.5 rounded-xl app-soft text-sm font-semibold">ยกเลิก</button>
+        <button type="button" id="btn-submit-question" onclick="AppController.submitStudentQuestion()" class="tactile-btn flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold">ส่งข้อสงสัย</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: PDPA Privacy Notice ([PDPA-UI-MINIMIZE]) -->
+  <div id="pdpaModal" role="dialog" aria-modal="true" aria-labelledby="pdpa-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-black/5 dark:border-white/10 pb-3">
+        <h3 id="pdpa-modal-title" class="font-bold text-lg text-primary-adaptive">🔒 นโยบายคุ้มครองข้อมูลส่วนบุคคล (PDPA)</h3>
+        <button type="button" onclick="AppController.closePdpaModal()" aria-label="ปิดหน้าต่างนโยบาย PDPA" class="tactile-btn touch-target rounded-full flex items-center justify-center text-tertiary-adaptive">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-secondary-adaptive leading-relaxed">
+        <p><strong class="text-primary-adaptive">1. ข้อมูลที่จัดเก็บ:</strong> จัดเก็บเฉพาะข้อมูลที่จำเป็นต่อการเรียนและออกเกียรติบัตร ได้แก่ ชื่อ-นามสกุล อีเมล โรงเรียน ห้องเรียน รหัสนักเรียน และผลการทำแบบฝึกหัด</p>
+        <p><strong class="text-primary-adaptive">2. วัตถุประสงค์:</strong> ใช้เพื่อการประเมินผลการเรียนรู้ การตอบข้อสงสัยโดยคุณครูผู้สอน และการออกเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate) เท่านั้น ไม่จำหน่ายหรือเผยแพร่ต่อบุคคลภายนอก</p>
+        <p><strong class="text-primary-adaptive">3. ความปลอดภัยในการจัดเก็บ:</strong> จัดเก็บใน Google Workspace แบบจำกัดสิทธิ์ (Restricted) เข้าถึงได้เฉพาะผู้ดูแลและคุณครูผู้สอนที่ผ่านการยืนยันตัวตน ไม่บันทึกข้อมูลอ่อนไหวลง Log หรือพื้นที่สาธารณะ</p>
+        <p><strong class="text-primary-adaptive">4. สิทธิของเจ้าของข้อมูล:</strong> ผู้เรียนหรือผู้ปกครองสามารถติดต่อคุณครูผู้สอนหรือผู้ดูแลระบบ (Admin/DPO) เพื่อขอตรวจสอบ แก้ไข หรือลบข้อมูลส่วนบุคคลได้ตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562</p>
+      </div>
+      <button type="button" onclick="AppController.closePdpaModal()" class="tactile-btn w-full py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold">รับทราบ</button>
+    </div>
+  </div>
+
+  <!-- Modular Scripts (Strict Cache-Busting ?v=2.3.1) -->
+  <script src="m5_units_data.js?v=2.3.1"></script>
+  <script src="assets/js/config.js?v=2.3.1"></script>
+  <script src="assets/js/api.js?v=2.3.1"></script>
+  <script src="assets/js/exercise.js?v=2.3.1"></script>
+  <script src="assets/js/certificate.js?v=2.3.1"></script>
+  <script src="assets/js/teacher.js?v=2.3.1"></script>
+  <script src="assets/js/app.js?v=2.3.1"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+/* =========================================================================
+ * Get INVOLVED! M.5 — Apple Minimalist + Master Standard v2.2.3 Stylesheet
+ * Typography: Sarabun (UI & Thai/EN) + Source Code Pro (Code/KPI/Serial)
+ * ========================================================================= */
+
+:root {
+  --surface-bg: #F5F5F7;
+  --surface-card: #FFFFFF;
+  --surface-soft: #FAFAFC;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --text-primary: #1D1D1F;
+  --text-secondary: #52525B;
+  --text-tertiary: #6E6E73;
+  --accent-primary: #0071E3;
+  --accent-hover: #0077ED;
+  --accent-soft: #E8F2FD;
+  --status-success: #16A34A;
+  --status-warning: #D97706;
+  --status-danger: #DC2626;
+}
+
+.dark {
+  --surface-bg: #141416;
+  --surface-card: #1F1F23;
+  --surface-soft: #27272C;
+  --surface-glass: rgba(24, 24, 28, 0.92);
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --text-primary: #F5F5F7;
+  --text-secondary: #D4D4D8;
+  --text-tertiary: #A1A1AA;
+  --accent-primary: #3B9BFF;
+  --accent-hover: #60AEFF;
+  --accent-soft: rgba(59, 155, 255, 0.16);
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--text-primary);
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-mono-kpi {
+  font-family: 'Source Code Pro', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.apple-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.app-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+}
+
+.app-soft {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--border-hairline);
+}
+
+.hairline-border {
+  border: 1px solid var(--border-hairline);
+}
+
+.text-primary-adaptive { color: var(--text-primary); }
+.text-secondary-adaptive { color: var(--text-secondary); }
+.text-tertiary-adaptive { color: var(--text-tertiary); }
+
+/* Keep TWP nex black wordmark crisp in Dark Mode */
+.logo-badge-surface {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+
+.dark .logo-badge-surface {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+/* Tactile buttons with mandatory >= 44px touch target ergonomics */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.tactile-btn {
+  position: relative;
+  min-height: 44px;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease;
+  transform: translateY(0);
+}
+
+.tactile-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.tactile-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.option-card {
+  min-height: 48px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.option-card:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.option-card.selected {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft);
+  box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.18);
+}
+
+.safe-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Toast Notification Stack */
+#toast-container {
+  position: fixed;
+  top: 76px;
+  right: 16px;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(380px, calc(100vw - 32px));
+}
+
+/* A4 Print Support (Single-family Sarabun, zero floating vowels) */
+@media print {
+  header, nav, #toast-container, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-family: 'Sarabun', sans-serif !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  #certificateCanvas {
+    max-width: 100% !important;
+    height: auto !important;
+    break-inside: avoid;
+  }
+}

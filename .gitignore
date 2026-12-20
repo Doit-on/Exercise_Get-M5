@@ -1,0 +1,11 @@
+# System & OS
+.DS_Store
+Thumbs.db
+*.tmp
+node_modules/
+
+# Source PDFs & Student Roster PII (PDPA Guard — never commit to Git)
+*.pdf
+assets/students_roster_53.xlsx
+assets/students_roster_template.csv
+*roster_53*
